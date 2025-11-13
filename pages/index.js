@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -43,12 +43,27 @@ export default function Home({ isLoggedIn, nomesDaRifa, ganhador }) {
         } catch (err) { console.error('Erro ao fazer logout', err); }
     };
 
+    // Efeito de Scroll
+    useEffect(() => {
+        if (isLoggedIn) {
+            const adminPanel = document.getElementById('admin-panel');
+            if (adminPanel) {
+                adminPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+    }, [isLoggedIn]);
+
     return (
         <div className="flex flex-col min-h-screen font-sans bg-gray-50">
             <Head>
                 <title>Rifa da Comunica</title>
                 <meta name="description" content="Kit Churrasco - Agência Comunica" />
-                <link rel="icon" href="/favicon.ico" />
+                <link rel="icon" href="/logocomunica.png" />
+                <meta property="og:title" content="Rifa Kit Churrasco | Agência Comunica" />
+                <meta property="og:description" content="Ajude a agência COMUNICA e concorra a um Kit Churrasco!" />
+                <meta property="og:image" content="comunicapremios.vercel.app/logocomunica.png" />
+                <meta property="og:url" content="comunicapremios.vercel.app" />
+                <meta property="og:type" content="website" />
             </Head>
 
             {/* Todos os modais */}
@@ -62,26 +77,37 @@ export default function Home({ isLoggedIn, nomesDaRifa, ganhador }) {
 
                     <WinnerBanner ganhador={ganhador} />
 
-                    {/* --- SEÇÃO DE CONTEÚDO (ARTE E TÍTULO) --- */}
-                    {/* Esta seção agora é visível para TODOS */}
                     <section className="max-w-3xl mx-auto text-center">
 
-                        {/* A ARTE (Visível para todos) */}
-                        <div className="w-full h-64 mb-8 bg-gray-200 rounded-lg shadow-inner">
-              <span className="flex items-center justify-center h-full text-gray-500">
-                (Aqui entra a ARTE da rifa)
-              </span>
+                        {/* --- ARTE DA RIFA (Bordas Arredondadas e Brilho Neon) --- */}
+                        <div
+                            className="w-full h-auto mb-8 overflow-hidden rounded-lg shadow-inner"
+                            style={{
+                                borderRadius: '12px', // Arredondamento explícito
+                                boxShadow: '0 0 15px 5px rgba(255, 105, 180, 0.7), 0 0 30px 10px rgba(138, 43, 226, 0.5)' // Rosa e Roxo
+                            }}
+                        >
+                            <Image
+                                src="/agencia.png"
+                                alt="Arte da Rifa Comunica"
+                                width={1200}
+                                height={675}
+                                style={{
+                                    width: '100%',
+                                    height: 'auto',
+                                }}
+                                priority
+                            />
                         </div>
 
-                        {/* TÍTULO (Visível para todos) */}
-                        <h1 className="text-3xl font-bold text-gray-900 md:text-4xl">
+                        <h1 className="text-3xl font-bold text-gray-900 md:text-4xl text-left">
                             Reunião entre amigos é sempre bom, com churrasco fica melhor ainda!!!
                         </h1>
-                        <p className="mt-4 text-lg text-gray-700">
+                        <p className="mt-4 text-lg text-gray-700 text-left">
                             Ajude a agência COMUNICA a ampliar o seu projeto, participando da nossa rifa e concorrendo a um Kit Churrasco.
                         </p>
 
-                        {/* --- CARD DE PRÊMIO/REGRAS (SÓ PARA DESLOGADOS) --- */}
+                        {/* Card de Prêmio/Regras (SÓ PARA DESLOGADOS) */}
                         {!isLoggedIn && (
                             <div className="w-full p-6 mx-auto mt-8 text-left border border-gray-200 rounded-lg shadow-sm">
 
@@ -125,27 +151,42 @@ export default function Home({ isLoggedIn, nomesDaRifa, ganhador }) {
 
                                 <div className="text-center">
                                     <p className="text-sm font-semibold text-gray-600 uppercase">Apoio:</p>
-                                    <Image
-                                        src="/logo-acougue.jpeg"
-                                        alt="Logo Açougue Baiano"
-                                        width={150}
-                                        height={50}
+                                    {/* --- LOGO DO AÇOUGUE (Maior, Arredondado e Brilho Neon) --- */}
+                                    <div
                                         className="inline-block mt-2"
-                                    />
+                                        style={{
+                                            borderRadius: '12px', // Arredondamento explícito para o container
+                                            boxShadow: '0 0 10px 3px rgba(255, 0, 0, 0.7), 0 0 20px 7px rgba(255, 0, 0, 0.5)'// Amarelo e Laranja
+                                        }}
+                                    >
+                                        <Image
+                                            src="/logo-acougue.jpeg"
+                                            alt="Logo Açougue Baiano"
+                                            width={400} // <-- MAIOR
+                                            height={400} // <-- MAIOR
+                                            style={{
+                                                width: 'auto',
+                                                height: '200px', // Limita a altura para não ficar gigante no mobile
+                                                borderRadius: '8px' // Arredondamento da imagem em si
+                                            }}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         )}
-                        {/* --- FIM DO CARD CONDICIONAL --- */}
+
                     </section>
 
-                    {/* Divisor (SÓ PARA DESLOGADOS) */}
                     {!isLoggedIn && (
                         <hr className="my-12" />
                     )}
 
                     {/* O Painel de Admin (SÓ PARA LOGADOS) */}
                     {isLoggedIn && (
-                        <div className="flex flex-col items-center justify-between gap-4 p-4 mt-8 rounded-md md:flex-row bg-amber-50 border border-amber-200">
+                        <div
+                            id="admin-panel"
+                            className="flex flex-col items-center justify-between gap-4 p-4 mt-8 rounded-md md:flex-row bg-amber-50 border border-amber-200"
+                        >
                             <h2 className="text-xl font-bold text-amber-800">
                                 Modo de Venda Ativado
                             </h2>
